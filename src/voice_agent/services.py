@@ -22,6 +22,9 @@ def _drop_empty(**kwargs: Any) -> dict[str, Any]:
     return {k: v for k, v in kwargs.items() if v not in (None, "")}
 
 
+OPENROUTER_API_URL = "https://openrouter.ai/api/v1"
+
+
 def build_stt(cfg: AgentConfig):
     model = cfg.model_for("stt")
     if cfg.stt_provider == "openai":
@@ -29,6 +32,7 @@ def build_stt(cfg: AgentConfig):
 
         return OpenAISTTService(
             api_key=cfg.api_key("openai"),
+            base_url=OPENROUTER_API_URL if model.startswith("openai/") else None,
             settings=OpenAISTTService.Settings(
                 **_drop_empty(model=model, language=_language(cfg.language))
             ),
@@ -72,6 +76,36 @@ def build_llm(cfg: AgentConfig, system_instruction: str):
 def build_tts(cfg: AgentConfig):
     model = cfg.model_for("tts")
     if cfg.tts_provider == "openai":
+        if "/" in model:
+            from pipecat.frames.frames import TTSAudioRawFrame
+            from pipecat.services.openai.tts import OpenAITTSService
+
+            class OpenRouterTTSService(OpenAITTSService):
+                async def run_tts(self, text: str, context_id: str):
+                    # OpenRouter accepts the selected model's voice IDs.
+                    async with self._client.audio.speech.with_streaming_response.create(
+                        model=self._settings.model,
+                        voice=self._settings.voice,
+                        input=text,
+                        response_format="pcm",
+                    ) as response:
+                        await self.start_tts_usage_metrics(text)
+                        async for chunk in response.iter_bytes(self.chunk_size):
+                            await self.stop_ttfb_metrics()
+                            yield TTSAudioRawFrame(
+                                chunk, self.sample_rate, 1, context_id=context_id
+                            )
+
+            return OpenRouterTTSService(
+                api_key=cfg.api_key("openai"),
+                base_url=OPENROUTER_API_URL,
+                settings=OpenAITTSService.Settings(
+                    model=model,
+                    voice=cfg.tts_voice,
+                    speed=cfg.tts_speed,
+                    instructions=cfg.tts_instructions or None,
+                ),
+            )
         from pipecat.services.openai.tts import OpenAIRealtimeTTSService
 
         return OpenAIRealtimeTTSService(

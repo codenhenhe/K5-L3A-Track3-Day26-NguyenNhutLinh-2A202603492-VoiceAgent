@@ -2,21 +2,19 @@
 
 ## Người nộp
 
-- Họ tên và MSSV (hoặc tên nhóm):
-- Lớp (L3A / L3B):
-- Domain đã chọn:
+- Họ tên và MSSV: Nguyễn Nhựt Linh · 2A202603492
+- Lớp: L3A
+- Domain đã chọn: Kiến thức Voice Agent và lab Day 26
 
 ## Video demo
 
 Dài 1–2 phút, có đủ: một câu trả lời đúng, một câu ngoài phạm vi bị từ chối, một lần ngắt lời bot.
 Đặt quyền *Bất kỳ ai có đường liên kết đều xem được*.
 
-Link video: <dán link Google Drive vào đây>
+Link video: Chưa có video demo.
 
 ## Khai báo sử dụng AI
 
 | Công cụ | Dùng cho phần nào |
 | --- | --- |
-| | |
-
-Không dùng AI thì ghi "Không sử dụng".
+| Codex | Soạn FAQ và bộ câu hỏi, cấu hình OpenRouter, xử lý lỗi TTS và tổng hợp kết quả từ transcript. |
